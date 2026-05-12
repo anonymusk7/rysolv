@@ -10,17 +10,19 @@ import reducer from 'containers/Settings/reducer';
 import saga from 'containers/Settings/saga';
 import injectReducer from 'utils/injectReducer';
 import injectSaga from 'utils/injectSaga';
+import { getSearchParam } from 'utils/authRedirect';
 
 const VerifyGithub = ({ dispatchGithubSignIn, dispatchVerifyAccount }) => {
   useEffect(() => {
-    const { href, pathname } = window.location;
-    const code = href.split('?code=')[1];
+    const { pathname, search } = window.location;
+    const code = getSearchParam({ key: 'code', search });
+    const redirect = getSearchParam({ key: 'state', search });
     const origin = pathname.split('/')[1];
     if (origin === 'account') {
       dispatchVerifyAccount({ code });
     }
     if (origin === 'apply' || origin === 'signin' || origin === 'signup') {
-      dispatchGithubSignIn({ code, origin });
+      dispatchGithubSignIn({ code, origin, redirect });
     }
   }, []);
   return <AsyncLoad />;

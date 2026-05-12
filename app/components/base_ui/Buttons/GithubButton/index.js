@@ -3,6 +3,7 @@ import React from 'react';
 import T from 'prop-types';
 
 import iconDictionary from 'utils/iconDictionary';
+import { getRedirectFromSearch } from 'utils/authRedirect';
 
 import { LabelWrapper, StyledGithubButton } from './styledComponents';
 
@@ -44,9 +45,12 @@ const GithubButton = ({ type, ...restProps }) => {
 
   };
   const { clientId, label } = buttonProps[type][isProduction];
+  const redirect = getRedirectFromSearch(window.location.search);
+  const state = redirect ? `&state=${encodeURIComponent(redirect)}` : '';
+
   return (
     <StyledGithubButton
-      href={`https://github.com/login/oauth/authorize?scope=user:email%20read:user&client_id=${clientId}`}
+      href={`https://github.com/login/oauth/authorize?scope=user:email%20read:user&client_id=${clientId}${state}`}
       {...restProps}
     >
       {GithubIcon}

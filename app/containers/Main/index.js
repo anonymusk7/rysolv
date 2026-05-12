@@ -27,6 +27,7 @@ import makeSelectViewSize from 'containers/ViewSize/selectors';
 import { closeIssue, deletePullRequest } from 'containers/Issues/actions';
 import PaymentsPortal from 'containers/Payments';
 import { resetState } from 'containers/Signin/actions';
+import { getAuthRouteWithCurrentRedirect } from 'utils/authRedirect';
 import { getCookie } from 'utils/globalHelpers';
 import injectReducer from 'utils/injectReducer';
 import injectSaga from 'utils/injectSaga';
@@ -94,7 +95,14 @@ class Main extends React.PureComponent {
     };
     const handleRedirect = route => {
       dispatchCloseModal();
-      handleNav(route);
+      handleNav(
+        getAuthRouteWithCurrentRedirect({
+          hash: location.hash,
+          pathname: location.pathname,
+          route,
+          search: location.search,
+        }),
+      );
     };
     const { pathname } = window.location;
     const basePathname = pathname.split('/')[1];

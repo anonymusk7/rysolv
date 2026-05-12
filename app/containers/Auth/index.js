@@ -6,6 +6,7 @@ import { compose } from 'redux';
 import { createStructuredSelector } from 'reselect';
 
 import { LoadingIndicator } from 'components/base_ui';
+import { getRedirectSearch } from 'utils/authRedirect';
 
 import { makeSelectAuth, makeSelectAuthLoading } from './selectors';
 
@@ -23,7 +24,7 @@ export default function withAuth(config, Component) {
       return <Redirect to="/signin" />;
     }
     if (isPrivate && !isSignedIn) {
-      return <Redirect to="/signin" />;
+      return <Redirect to={`/signin${getRedirectSearch(window.location)}`} />;
     }
     return <Component {...restProps} />;
   };

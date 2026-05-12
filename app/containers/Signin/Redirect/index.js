@@ -14,6 +14,7 @@ import {
   makeSelectAuthLoading,
   makeSelectAuthRoute,
 } from 'containers/Auth/selectors';
+import { getPostAuthRedirectRoute } from 'utils/authRedirect';
 
 const RedirectContainer = ({
   activeUser,
@@ -30,7 +31,10 @@ const RedirectContainer = ({
   }, []);
 
   if (isSignInRoute || isSignUpRoute) {
-    const path = isCompany ? '/company/dashboard' : '/dashboard';
+    const path = getPostAuthRedirectRoute({
+      isCompany,
+      search: window.location.search,
+    });
     return <Redirect to={path} />;
   }
   return (

@@ -4,6 +4,10 @@ import { push } from 'connected-react-router';
 import { resetUserState } from 'containers/Main/actions';
 import { changeView } from 'containers/JobApplication/actions';
 import { incrementResetStep, incrementStep } from 'containers/Signin/actions';
+import {
+  getDefaultSignedInRoute,
+  isSafeRedirectPath,
+} from 'utils/authRedirect';
 import { post } from 'utils/request';
 
 import {
@@ -97,7 +101,7 @@ export function* fetchActiveUserSaga() {
 }
 
 export function* githubSignInSaga({ payload }) {
-  const { code, origin } = payload;
+  const { code, origin, redirect } = payload;
   const signInQuery = `
     query {
       githubSignIn(code: "${code}", origin: "${origin}") {
@@ -153,10 +157,15 @@ export function* githubSignInSaga({ payload }) {
       },
     } = yield call(post, '/graphql', graphql);
     if (__typename === 'Error') throw new Error(message);
+    const isCompany = !!restProps.company;
+    const defaultSignedInRoute = getDefaultSignedInRoute({ isCompany });
+    const signedInRoute = isSafeRedirectPath(redirect)
+      ? redirect
+      : defaultSignedInRoute;
     const routeDictionary = {
       apply: '/apply?question=1',
-      signin: '/dashboard',
-      signup: '/dashboard',
+      signin: signedInRoute,
+      signup: signedInRoute,
     };
     const route = routeDictionary[origin];
     const { surveyComplete } = restProps;
